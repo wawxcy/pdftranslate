@@ -1,0 +1,26 @@
+# Local papers, working data, private settings and rendered proofs
+*.pdf
+work/
+outputs/
+proof/
+.env
+.env.*
+*.db
+*.db-*
+*.log
+*.ttf
+*.onnx
+*.json
+*.pem
+*.key
+*.pfx
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,6 @@
+# Tested on Windows x64 with CPython 3.12
+pdf2zh-next==2.10.2
+babeldoc==0.7.1
+PyMuPDF==1.28.2
+fonttools==4.69.1
+numpy==2.5.5

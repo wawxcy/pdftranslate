@@ -1,0 +1,6 @@
+interface:
+  display_name: "论文 PDF 翻译"
+  short_description: "将英文论文翻成简体中文，保留图表与公式，生成中文和中英对照两份 PDF"
+  default_prompt: "请用 $pdf-translate 把这篇英文论文翻成中文，保留公式和图表，输出中文版和中英对照版 PDF。"
+policy:
+  allow_implicit_invocation: true
