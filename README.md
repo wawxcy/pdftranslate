@@ -10,6 +10,24 @@
 
 > 只翻译第 1、3 至 5 页，输出中英对照 PDF。将 internal covariate shift 统一译为“内部协变量偏移”。
 
+## 翻译效果
+
+以下截图取自 Sergey Ioffe 和 Christian Szegedy 的论文 [*Batch Normalization*（2015）](https://arxiv.org/abs/1502.03167v3) 第 3 页。点击图片可查看大图。
+
+### 算法 1 · 英文原文与中文版
+
+两张图截取了同一位置。中文版翻译了输入、输出和每一步的注释，保留了原公式中的求和符号、上下标和分数线。
+
+| 英文原文 | 中文版 |
+| :---: | :---: |
+| [![英文原文中的批归一化算法及四步注释](docs/images/bn-original.png)](docs/images/bn-original.png) | [![中文版中的批归一化算法及小批量均值、方差、归一化、缩放与平移注释](docs/images/bn-chinese.png)](docs/images/bn-chinese.png) |
+
+### 中英对照版 · 整页预览
+
+左侧是英文原文，右侧是校对后的中文译文。两侧沿用论文的双栏布局，算法 1 都位于各页右下方。
+
+[![论文第 3 页中英对照版，左侧英文原文，右侧中文译文](docs/images/bn-bilingual.png)](docs/images/bn-bilingual.png)
+
 ## 安装
 
 适用于 Windows x64、Python 3.12 和 Codex。先安装 Git 和 Python 3.12，再在 PowerShell 中运行以下命令。
