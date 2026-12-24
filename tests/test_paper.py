@@ -7,6 +7,7 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import pymupdf as pdf
 
@@ -14,9 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
 
-import install
 from paper_layout import fix_fractions
 from paper_review import audit_page, fingerprint, finish, save, selected
+
+import install
 
 
 @contextmanager
@@ -75,6 +77,40 @@ class PaperTests(unittest.TestCase):
                 self.assertEqual((dest / name).read_bytes(), (ROOT / name).read_bytes())
             with self.assertRaises(FileExistsError):
                 install.copy_skill(dest)
+
+    def test_skill_paths(self):
+        with scratch() as home, patch.object(Path, "home", return_value=home):
+            rel = Path("skills/pdf-translate")
+            with patch.dict("os.environ", CODEX_HOME=""):
+                self.assertEqual(install.skill_path(), home / ".agents" / rel)
+            with patch.dict("os.environ", CODEX_HOME=str(home / "custom")):
+                custom = home / "custom" / rel
+                self.assertEqual(install.skill_path(), custom)
+                existing = home / ".codex" / rel
+                existing.mkdir(parents=True)
+                self.assertEqual(install.skill_path(), existing)
+                custom.mkdir(parents=True)
+                with patch.object(install, "ROOT", existing):
+                    self.assertEqual(install.skill_path(), existing)
+
+    def test_preinstalled_skill_and_local_edits(self):
+        with scratch() as temp:
+            dest = temp / "pdf-translate"
+            install.copy_skill(dest)
+            skill = dest / "SKILL.md"
+            original = skill.read_bytes().replace(b"\r\n", b"\n")
+            skill.write_bytes(original.replace(b"\n", b"\r\n"))
+            self.assertTrue(install.same_files(dest))
+            skill.write_bytes(original + b"local changes")
+            with (
+                patch.object(install, "skill_path", return_value=dest),
+                patch.object(sys, "argv", ["install.py"]),
+                patch.object(install, "run") as run,
+            ):
+                with self.assertRaisesRegex(SystemExit, "Existing skill differs"):
+                    install.main()
+                run.assert_not_called()
+            self.assertEqual(skill.read_bytes(), original + b"local changes")
 
     def test_dual_pages_and_bookmarks(self):
         with scratch() as temp:

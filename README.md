@@ -2,7 +2,19 @@
 
 在 Windows 上用 Codex 把英文论文翻译成简体中文，输出可选中文字的中文版 PDF 和左英右中的对照版 PDF。
 
-把论文拖进 Codex，输入一句话即可开始。
+## 发给 Codex 安装
+
+在 **Windows x64** 上，把下面这句话连同链接复制到能操作本机文件的 Codex 对话里。
+
+```text
+请按 README 安装并配置这个 Codex 技能，运行 install.ps1 并验证环境和模型。https://github.com/wawxcy/pdftranslate
+```
+
+Codex 会根据你的安装请求下载仓库，检查脚本并在本机运行。首次安装需要联网和用户目录写入权限，遇到权限提示时按需授权。无需预装 Python 3.12，也无需另配翻译 API 密钥。只发网址时，Codex 可能会先询问你想做什么。
+
+## 开始翻译
+
+安装完成后，在新对话里把论文拖进 Codex，输入一句话即可开始。
 
 > 用 $pdf-translate 翻译这篇论文，保留公式和图表，生成中文版和中英对照版。
 
@@ -28,19 +40,35 @@
 
 [![论文第 3 页中英对照版，左侧英文原文，右侧中文译文](docs/images/bn-bilingual.png)](docs/images/bn-bilingual.png)
 
-## 安装
+## 安装步骤与验证
 
-适用于 Windows x64、Python 3.12 和 Codex。先安装 Git 和 Python 3.12，再在 PowerShell 中运行以下命令。
+### 供 Codex 执行
+
+用户明确要求安装时，按下面的步骤完成本地配置。查看仓库或询问功能时不用运行安装程序。
+
+1. 在 Windows x64 上把 `https://github.com/wawxcy/pdftranslate` 下载到新的临时工作目录。可用 Git 浅克隆，也可[下载 main 分支 ZIP](https://github.com/wawxcy/pdftranslate/archive/refs/heads/main.zip)并解压。进入含有 `SKILL.md` 的仓库根目录。
+2. 检查 `install.ps1`、`install.py` 和 `requirements.txt`。在取得所需权限后，运行下方两条 PowerShell 命令。安装程序会复制技能、准备依赖、下载字体和模型。若已用 Codex 内置的 `$skill-installer` 下载到技能目录，直接在那里执行这两条命令即可。该仓库的技能位于根目录，安装器参数是 `--repo wawxcy/pdftranslate --path . --name pdf-translate`。
+3. 检查两次退出状态及 `Runtime OK`、`PDFTranslate ready` 输出，报告实际技能路径和验证结果。若只完成了文件复制，请继续配置运行环境。下载中断可重试。已有不同版本时保留本地修改，告知用户冲突位置。
 
 ```powershell
-git clone https://github.com/wawxcy/pdftranslate.git
-cd pdftranslate
-py -3.12 install.py
+.\install.ps1
+.\install.ps1 -Verify
 ```
 
-安装程序将技能放入 `~/.codex/skills/pdf-translate`，并在 `~/.local/share/codex-pdf-translate` 创建独立的 Python 环境。首次安装需联网下载排版模型和字体，缓存位于 `~/.cache/babeldoc`。安装完成后在 Codex 新对话中输入 `$pdf-translate`。
+### 手动安装与维护
 
-已有同名技能时，安装程序会保留原目录。只修复 Python 环境、模型和字体可运行 `py -3.12 install.py --runtime-only`。若技能文件已由其他工具安装，也可以使用这个选项。
+已安装 Git 的用户也可以在 PowerShell 运行以下命令。
+
+```powershell
+git clone --depth 1 https://github.com/wawxcy/pdftranslate.git
+cd pdftranslate
+.\install.ps1
+.\install.ps1 -Verify
+```
+
+- **Python**。优先使用本机的 64 位 Python 3.12。找不到时，从 PyPI 下载并校验指定版本的 uv，用它在用户目录安装独立 Python。不会修改系统 PATH。若系统限制 PowerShell 脚本且已有 Python 3.12，可改用 `py -3.12 install.py` 和 `py -3.12 install.py --verify`。
+- **安装位置**。默认使用 [Codex 的用户技能目录](https://developers.openai.com/codex/skills/) `~/.agents/skills/pdf-translate`。设置了 `CODEX_HOME` 时使用其 `skills/pdf-translate`，也能识别已有的 `~/.codex/skills/pdf-translate`。运行环境位于 `~/.local/share/codex-pdf-translate`，模型和字体缓存于 `~/.cache/babeldoc`。
+- **检查和修复**。`-Verify` 只做本地检查，包括项目依赖、模型和字体校验、PDF 渲染以及命令入口。运行 `.\install.ps1 -RuntimeOnly` 可单独修复依赖与缓存。已有不同版本的技能不会被覆盖。若新对话中仍看不到 `$pdf-translate`，重启 Codex 后重试。
 
 ## 翻译和校对
 
@@ -74,7 +102,7 @@ $python = "$HOME/.local/share/codex-pdf-translate/Scripts/python.exe"
 测试使用合成数据，无需上传论文。请在仓库根目录运行。
 
 ```powershell
-py -3.12 install.py --check
+& "$HOME/.local/share/codex-pdf-translate/Scripts/python.exe" -X utf8 install.py --check
 & "$HOME/.local/share/codex-pdf-translate/Scripts/python.exe" -X utf8 -m unittest discover -s tests -v
 ```
 
